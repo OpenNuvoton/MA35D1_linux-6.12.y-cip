@@ -55,6 +55,7 @@
 #include <linux/module.h>
 #include <linux/platform_device.h>
 #include <linux/pwm.h>
+#include <linux/sched.h>
 #include <linux/sched/signal.h>
 #include <linux/spinlock.h>
 
@@ -409,6 +410,7 @@ static int nuvoton_pwm_capture_wait(struct nuvoton_pwm *nvtpwm,
 			return 0;
 
 		cpu_relax();
+		cond_resched();
 	}
 }
 
