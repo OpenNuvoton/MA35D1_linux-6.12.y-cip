@@ -1040,7 +1040,8 @@ static int acct_stack_growth(struct vm_area_struct *vma,
 	 * Overcommit..  This must be the final test, as it will
 	 * update security statistics.
 	 */
-	if (security_vm_enough_memory_mm(mm, grow))
+	if ((vma->vm_flags & VM_ACCOUNT) &&
+	    security_vm_enough_memory_mm(mm, grow))
 		return -ENOMEM;
 
 	return 0;
@@ -1594,8 +1595,12 @@ unacct_error:
 		vm_unacct_memory(charged);
 
 abort_munmap:
+	if (vms.clear_ptes)
+		userfaultfd_unmap_abort(uf);
 	vms_abort_munmap_vmas(&vms, &mas_detach);
+	return error;
 gather_failed:
+	userfaultfd_unmap_abort(uf);
 	return error;
 }
 
